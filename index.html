@@ -19,11 +19,24 @@ label{display:block;margin-top:14px}label .row{margin-bottom:4px;font-size:14px}
 dialog{color:white;width:min(390px,92%);padding:24px}dialog::backdrop{background:#08080bcc}dialog p{line-height:1.5;color:#ccc}dialog button,dialog a{width:100%;margin-top:12px}progress{width:100%;accent-color:var(--lime)}[hidden]{display:none!important}video{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.001;pointer-events:none}
 @media(max-width:950px){main{grid-template-columns:1fr;max-width:760px;gap:17px;padding:18px 0 40px}nav{height:66px}.brand{font-size:clamp(16px,5.3vw,22px)}.primary{height:41px;padding:0 15px}.note{display:none}aside{padding:16px 19px}}
 @media(max-width:580px){.card{padding:12px 10px;gap:8px;font-size:14px}.tile{width:32px;height:36px}.tile svg{width:19px}.card>svg{display:none}.card small{font-size:11px}.sources{gap:9px;margin-top:12px}.controls{padding:8px;gap:8px;font-size:12px}#add{font-size:13px;padding:11px 13px}.panel{border-radius:15px}.brand svg{width:29px}.seg{margin-bottom:13px}hr{margin:14px 0}#bubble.empty{border-width:1.5px}}
+#modes{margin:0 0 14px;background:#222326}#modes .on{background:#38412b}#modes button{font-weight:600}
+.pager{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
+#prev,#next{background:#303136;width:48px;height:44px;font:30px Arial}#count{min-width:65px;text-align:center}#clock{margin-left:auto}
+button:disabled{opacity:.45;cursor:default}#record.active{background:#ff766e;color:#201514}
+#slidesUI p{line-height:1.5}body.present canvas{touch-action:pan-y}body.present #export,body.present .controls,body.present #movies,body.present #sound,body.present #zoom+hr,body.present aside>h2,body:not(.present) #slidesUI{display:none}
+body.recording #modes,body.recording #slidesUI .sources,body.recording #slidesUI p{display:none}
+@media(max-width:580px){.pager{gap:6px;font-size:12px}#prev,#next{width:40px}#record{padding:0 11px}#count{min-width:44px}#slidesUI small{font-size:10px}#slidesUI .card{padding:10px 6px}}
 </style>
 <header><nav><div class="brand"><svg viewBox="0 0 36 36"><rect x="2" y="7" width="25" height="25" rx="7" fill="#8c76da" transform="rotate(-10 15 20)"/><rect x="8" y="3" width="26" height="26" rx="7" fill="#ccfa73"/><path d="M18 10L27 16L18 22Z" fill="#15161a"/></svg>Ежи крутой</div><button class="primary" id="export"><i data-i="download"></i>Экспорт</button></nav></header>
-<main><section><div class="panel"><div id="stage"><div id="frame"><canvas width="1280" height="720"></canvas><button id="add"><i data-i="upload"></i>Загрузить экран</button><button class="empty" id="bubble" aria-label="Добавить или переместить камеру"><i data-i="person"></i></button></div></div>
+<main><section><div class="seg" id="modes"><button id="slidesMode" class="on">Презентация</button><button id="movieMode">Два видео</button></div><div class="panel"><div id="stage"><div id="frame"><canvas width="1280" height="720"></canvas><button id="add"><i data-i="upload"></i>Загрузить экран</button><button class="empty" id="bubble" aria-label="Добавить или переместить камеру"><i data-i="person"></i></button></div></div>
 <div class="controls"><button id="play" aria-label="Воспроизведение"></button><span id="now">00:00</span><input id="seek" type="range" aria-label="Время" value="0" max="1" step=".01"><span id="end" class="sub">00:00</span><button class="icon" id="full" aria-label="На весь экран"><i data-i="full"></i></button></div></div>
-<div class="sources"></div><div class="note"><i data-i="lock"></i>Видео обрабатываются на вашем устройстве</div></section>
+<div id="slidesUI">
+<div class="pager"><button id="prev" aria-label="Назад">‹</button><span id="count">Нет слайдов</span><button id="next" aria-label="Вперёд">›</button><span id="clock">00:00</span><button class="primary" id="record">● Запись</button></div>
+<div class="sources"><button class="card" id="deckBtn"><span class="tile"><i data-i="screen"></i></span><span><b>Слайды</b><small id="deckname">PDF или фото</small></span></button>
+<button class="card" id="camBtn"><span class="tile"><i data-i="camera"></i></span><span><b id="camTitle">Включить</b><small id="mic">Камера и микрофон</small></span></button></div>
+<p class="sub">Листайте свайпом или стрелками. Для Keynote и PowerPoint сначала экспортируйте презентацию в PDF.</p>
+<input type="file" multiple accept="application/pdf,.pdf,image/*" hidden id="deck"></div>
+<div class="sources" id="movies"></div><div class="note"><i data-i="lock"></i>Видео обрабатываются на вашем устройстве</div></section>
 <aside><div class="row"><h2>Окно камеры</h2><button id="reset" class="icon" title="Сбросить настройки"><i data-i="reset"></i></button></div><hr>
 <h3>Форма</h3><div class="seg"><button id="round" class="on"><i data-i="circle"></i>Круг</button><button id="square"><i data-i="square"></i>Квадрат</button></div>
 <div id="dimensions"></div><div style="margin-top:12px"><h3>Положение</h3><div id="grid"></div></div>
@@ -41,7 +54,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" fill="'+(k==='play'?'currentColor':'none
 document.querySelectorAll('i').forEach(i=>i.outerHTML=icon(i.dataset.i))
 const canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false}),bubble=$('#bubble'),dlg=$('dialog'),seek=$('#seek'),file=$('#file'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
 const videos=[null,null],defaults={x:1,y:1,size:32,scale:100,u:.5,v:.5,round:true,screen:0,camera:100},s={...defaults}
-let edit=false,playing=false,busy=false,ac,mix,slot,run=0,rec,drag,lock,result
+let presenting=false,slide=null,live=null,recording=false,edit=false,playing=false,busy=false,ac,mix,slot,run=0,rec,drag,lock,result
 function poster(){
 let p=document.createElement('canvas');p.width=1600;p.height=900
 let g=p.getContext('2d'),seed=124,rand=()=>((seed=seed*16807%2147483647)/2147483647)
@@ -62,23 +75,25 @@ let w=canvas.width,h=canvas.height,m=Math.min(w,h),d=m*s.size/100,p=m*.04
 return {w,h,d,x:p+s.x*(w-d-2*p),y:p+s.y*(h-d-2*p)}}
 function draw(){
 let {w,h,d,x,y}=layout(),[bg,cam]=videos
-if(!bg||bg.readyState>=2)ctx.drawImage(bg||art,0,0,w,h)
+if(presenting){cam=live;ctx.drawImage(slide||art,0,0,w,h)}
+else if(!bg||bg.readyState>=2)ctx.drawImage(bg||art,0,0,w,h)
 if(cam?.readyState>=2){
 let a=cam.videoWidth,b=cam.videoHeight,l=Math.min(a,b)*100/s.scale
-ctx.save();ctx.beginPath();ctx.roundRect(x,y,d,d,s.round?d/2:0);ctx.shadowColor='#0006';ctx.shadowBlur=d*.08;ctx.fill();ctx.shadowBlur=0;ctx.clip()
+ctx.save();ctx.beginPath();s.round?ctx.arc(x+d/2,y+d/2,d/2,0,Math.PI*2):ctx.rect(x,y,d,d);ctx.shadowColor='#0006';ctx.shadowBlur=d*.08;ctx.fill();ctx.shadowBlur=0;ctx.clip()
 ctx.drawImage(cam,(a-l)*s.u,(b-l)*s.v,l,l,x,y,d,d);ctx.lineWidth=d*.025;ctx.strokeStyle='white';ctx.stroke();ctx.restore()
 }}
 function paint(e){e.style.setProperty('--p',100*(e.value-e.min)/(e.max-e.min)+'%')}
+function face(){return presenting?live:videos[1]}
 function refresh(){
 let {w,h,d,x,y}=layout()
 Object.assign(bubble.style,{left:x/w*100+'%',top:y/h*100+'%',width:d/w*100+'%',height:d/h*100+'%',borderRadius:s.round?'50%':'0'})
-bubble.classList.toggle('empty',!videos[1]);bubble.classList.toggle('crop',edit);bubble.innerHTML=videos[1]?'':icon('person')
-$('#add').hidden=!!videos[0];$('#frame').style.setProperty('--ratio',w/h);$('#frame').style.maxWidth=(68*w/h)+'vh'
+bubble.classList.toggle('empty',!face());bubble.classList.toggle('crop',edit);bubble.innerHTML=face()?'':icon('person')
+$('#add').hidden=presenting?!!slide:!!videos[0];$('#frame').style.setProperty('--ratio',w/h);$('#frame').style.maxWidth=(68*w/h)+'vh'
 $('#round').classList.toggle('on',s.round);$('#square').classList.toggle('on',!s.round)
 $('#crop').classList.toggle('on',edit);$('#crop').innerHTML=icon('crop')+(edit?'Готово':'Кадрировать лицо');$('#zoom').hidden=!edit
 document.querySelectorAll('#grid button').forEach((b,i)=>b.classList.toggle('on',s.x===i%3/2&&s.y===Math.floor(i/3)/2))
 document.querySelectorAll('label input').forEach(e=>{e.value=s[e.id];paint(e);e.previousElementSibling.lastElementChild.textContent=e.value+'%'})
-videos.forEach((v,i)=>{if(v)v.gain.gain.value=s[i?'camera':'screen']/100})
+videos.forEach((v,i)=>{if(v){let vol=s[i?'camera':'screen']/100;v.muted=!vol;v.gain.gain.value=vol}})
 draw()}
 for(let [parent,id,title,min,max] of [['dimensions','size','Размер',15,72],['zoom','scale','Масштаб',100,350],['sound','camera','Камера',0,100],['sound','screen','Экран',0,100]]){
 let l=document.createElement('label');l.innerHTML='<div class="row">'+title+'<output></output></div><input type="range" id="'+id+'" min="'+min+'" max="'+max+'">'
@@ -87,21 +102,21 @@ $('#zoom').insertAdjacentHTML('beforeend','<small>Перетащите лицо 
 for(let i=0;i<9;i++){let b=document.createElement('button');b.title=['Сверху','Посередине','Снизу'][Math.floor(i/3)]+[' слева',' по центру',' справа'][i%3];b.onclick=()=>{s.x=i%3/2;s.y=Math.floor(i/3)/2;refresh()};$('#grid').append(b)}
 $('#reset').onclick=()=>{Object.assign(s,defaults);edit=false;refresh()}
 $('#round').onclick=()=>{s.round=true;refresh()};$('#square').onclick=()=>{s.round=false;refresh()}
-$('#crop').onclick=()=>{if(!videos[1])return pick(1);edit=!edit;refresh();if(edit)$('#stage').scrollIntoView({block:'nearest'})}
-bubble.onpointerdown=e=>{if(!videos[1])return;bubble.setPointerCapture(e.pointerId);drag={...s,a:e.clientX,b:e.clientY}}
+$('#crop').onclick=()=>{if(!face())return pick(1);edit=!edit;refresh();if(edit)$('#stage').scrollIntoView({block:'nearest'})}
+bubble.onpointerdown=e=>{if(!face())return;bubble.setPointerCapture(e.pointerId);drag={...s,a:e.clientX,b:e.clientY}}
 bubble.onlostpointercapture=()=>drag=null
 bubble.onpointermove=e=>{
 if(!drag)return
 let {w,h,d}=layout(),k=w/canvas.clientWidth,dx=(e.clientX-drag.a)*k,dy=(e.clientY-drag.b)*k,m=.08*Math.min(w,h)
-if(edit){let {videoWidth:a,videoHeight:b}=videos[1],l=Math.min(a,b)*100/s.scale
+if(edit){let {videoWidth:a,videoHeight:b}=face(),l=Math.min(a,b)*100/s.scale
 if(a>l)s.u=clamp(drag.u-dx*l/d/(a-l));if(b>l)s.v=clamp(drag.v-dy*l/d/(b-l))}
 else{s.x=clamp(drag.x+dx/(w-d-m));s.y=clamp(drag.y+dy/(h-d-m))}refresh()}
 function modal(title,msg,button='Закрыть'){
 dlg.innerHTML='<h2>'+title+'</h2><p></p><button class="secondary">'+button+'</button>';dlg.querySelector('p').textContent=msg;dlg.querySelector('button').onclick=()=>dlg.close();if(!dlg.open)dlg.showModal()}
 function audioInit(){if(!ac){ac=new AudioContext();mix=ac.createMediaStreamDestination()}return ac.resume()}
-function pick(i){stop();slot=i;file.value='';file.click()}
-bubble.onclick=()=>{if(!videos[1])pick(1)};$('#add').onclick=()=>pick(0)
-;['Экран','Камера'].forEach((title,i)=>{let b=document.createElement('button');b.className='card';b.innerHTML='<span class="tile">'+icon(i?'camera':'screen')+'</span><span><b>'+title+'</b><small>'+(i?'Видео с лицом':'Запись экрана')+'</small></span>'+icon('plus');b.onclick=()=>pick(i);$('.sources').append(b)})
+function pick(i){if(presenting)return i?toggleCamera():chooseDeck();stop();slot=i;file.value='';file.click()}
+bubble.onclick=()=>{if(!face())pick(1)};$('#add').onclick=()=>pick(0)
+;['Экран','Камера'].forEach((title,i)=>{let b=document.createElement('button');b.className='card';b.innerHTML='<span class="tile">'+icon(i?'camera':'screen')+'</span><span><b>'+title+'</b><small>'+(i?'Видео с лицом':'Запись экрана')+'</small></span>'+icon('plus');b.onclick=()=>pick(i);$('#movies').append(b)})
 function dispose(v){if(!v)return;v.pause();v.source?.disconnect();v.gain?.disconnect();URL.revokeObjectURL(v.src);v.removeAttribute('src');v.load();v.remove()}
 file.onchange=async()=>{
 let f=file.files[0];if(!f)return
@@ -109,19 +124,19 @@ let v=document.createElement('video'),i=slot;v.playsInline=true;v.preload='auto'
 modal('Открываем видео…',f.name,'Отмена');let cancel=false;dlg.querySelector('button').onclick=()=>{cancel=true;dispose(v);dlg.close()}
 try{
 audioInit()
-await new Promise((ok,no)=>{let t=setTimeout(no,45000);v.onloadeddata=()=>{clearTimeout(t);ok()};v.onerror=()=>{clearTimeout(t);no()};v.src=URL.createObjectURL(f);v.load()})
+await new Promise((ok,no)=>{let t=setTimeout(no,45000);v.onloadedmetadata=()=>{clearTimeout(t);ok()};v.onerror=()=>{clearTimeout(t);no()};v.src=URL.createObjectURL(f);v.load()})
 if(cancel)return
 if(!v.videoWidth||!isFinite(v.duration)||!v.duration)throw Error()
-v.muted=false;v.source=ac.createMediaElementSource(v);v.gain=ac.createGain();v.source.connect(v.gain);v.gain.connect(ac.destination);v.gain.connect(mix)
+v.onloadeddata=draw;v.muted=false;v.source=ac.createMediaElementSource(v);v.gain=ac.createGain();v.source.connect(v.gain);v.gain.connect(ac.destination);v.gain.connect(mix)
 dispose(videos[i]);videos[i]=v;v.onseeked=draw
-let card=document.querySelectorAll('.card')[i];card.querySelector('small').textContent=f.name;card.lastChild.outerHTML=icon('reset')
-if(!i){let r=Math.min(1,1920/Math.max(v.videoWidth,v.videoHeight),1080/Math.min(v.videoWidth,v.videoHeight));canvas.width=Math.max(2,2*Math.round(v.videoWidth*r/2));canvas.height=Math.max(2,2*Math.round(v.videoHeight*r/2))}
+let card=document.querySelectorAll('#movies .card')[i];card.querySelector('small').textContent=f.name;card.lastChild.outerHTML=icon('reset')
+if(!i){let r=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight),720/Math.min(v.videoWidth,v.videoHeight));canvas.width=Math.max(2,2*Math.round(v.videoWidth*r/2));canvas.height=Math.max(2,2*Math.round(v.videoHeight*r/2))}
 else Object.assign(s,{u:.5,v:.5,scale:100})
 edit=false;seek.max=duration();$('#end').textContent=time(duration());jump(0);refresh();dlg.close()
 }catch{if(cancel)return;dispose(v);modal('Не удалось открыть видео','Попробуйте другой файл, например MP4 с кодеком H.264. Убедитесь, что видео скачано на телефон.')}}
 const duration=()=>Math.min(...videos.filter(Boolean).map(v=>v.duration)),time=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')
 function position(t){seek.value=t;paint(seek);$('#now').textContent=time(t)}
-function jump(t){videos.forEach(v=>{if(v)v.currentTime=t});position(t)}
+function jump(t){videos.forEach(v=>{if(v&&Math.abs(v.currentTime-t)>.001)v.currentTime=t});position(t)}
 function stop(){run++;playing=false;videos.forEach(v=>v?.pause());$('#play').innerHTML=icon('play')}
 function tick(id){
 if(!playing||run!==id)return
@@ -133,7 +148,13 @@ requestAnimationFrame(()=>tick(id))}
 async function play(){
 if(!videos.some(Boolean))return pick(0)
 if(+seek.value>=duration()-.03)jump(0)
-let id=++run;playing=true;$('#play').innerHTML=icon('pause')
+let id=++run;playing=true;let previous=-1
+function check(){
+if(id!==run||!playing)return
+let t=(videos[0]||videos[1]).currentTime
+if(t===previous||videos.some(v=>v&&v.paused&&!v.ended)){stop();if(busy)finish(true);modal('Видео остановилось','Откройте страницу в Safari, отключите энергосбережение и попробуйте короткие записи MP4.');return}
+previous=t;setTimeout(check,3500)}
+setTimeout(check,3500);$('#play').innerHTML=icon('pause')
 try{await Promise.all([audioInit(),...videos.map(v=>v?.play())]);tick(id)}catch{if(run===id){stop();if(busy)finish(true);modal('Воспроизведение прервано','Попробуйте отключить режим энергосбережения и повторить.')}}}
 $('#play').onclick=()=>playing?stop():play()
 seek.oninput=()=>{stop();jump(+seek.value)}
@@ -147,9 +168,10 @@ dlg.oncancel=e=>{e.preventDefault();dlg.querySelector('button').click()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){finish(true);modal('Экспорт прерван','Оставьте вкладку открытой до завершения экспорта.')}})
 $('#export').onclick=()=>{
 stop()
+jump(0)
 if(!videos.every(Boolean))return pick(videos[0]?1:0)
 if(!window.MediaRecorder||!canvas.captureStream)return modal('Нет поддержки экспорта','Откройте редактор в новой версии Safari.')
-let type=['video/mp4;codecs=avc1.42E028,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))
+let type=recordType()
 if(!type)return modal('Нет доступного формата','Попробуйте обновить браузер.')
 let ext=type.includes('mp4')?'mp4':'webm'
 modal('Экспорт видео',ext.toUpperCase()+' · '+canvas.width+' × '+canvas.height+' · '+time(duration())+'. '+(Math.abs(videos[0].duration-videos[1].duration)>.1?'Ролик закончится вместе с более короткой записью. ':'')+'Экспорт идёт в реальном времени. Оставьте вкладку открытой и не блокируйте экран.','Отмена')
@@ -162,23 +184,27 @@ let stream
 try{
 audioInit();navigator.wakeLock?.request('screen').then(l=>{if(busy)lock=l;else l.release()}).catch(()=>{})
 jump(0)
-await Promise.all(videos.map(v=>v.seeking?new Promise(resolve=>v.addEventListener('seeked',resolve,{once:true})):null))
+
 if(!busy)return
 draw();stream=canvas.captureStream(30);stream.addTrack(mix.stream.getAudioTracks()[0].clone())
-let chunks=[],r=rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:6000000})
+let chunks=[],r=rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:3600000})
 r.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}
 r.onerror=()=>{finish(true);modal('Ошибка записи','Проверьте свободное место на устройстве.')}
 r.onstop=()=>{
 stream.getTracks().forEach(t=>t.stop());if(r.cancelled)return
+saveMovie(chunks,ext)}
+r.start(1000);draw();play()
+}catch{stream?.getTracks().forEach(t=>t.stop());finish(true);modal('Ошибка экспорта','Не удалось запустить запись. Попробуйте обновить браузер.')}}
+}
+function recordType(){return window.MediaRecorder&&canvas.captureStream&&['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))}
+function saveMovie(chunks,ext){
 if(!chunks.length)return modal('Запись не получилась','Попробуйте другой браузер.')
 let out=new File(chunks,['Ежи крутой-'+Date.now()+'.'+ext],{type:'video/'+ext})
 if(result)URL.revokeObjectURL(result);result=URL.createObjectURL(out)
 modal('Видео готово',ext.toUpperCase()+' · '+(out.size/1048576).toFixed(1)+' МБ')
 let link=document.createElement('a');link.className='primary';link.href=result;link.download=out.name;link.textContent='Скачать видео';dlg.insertBefore(link,dlg.lastChild)
 if(navigator.canShare?.({files:[out]})){let share=document.createElement('button');share.className='primary';share.textContent='Поделиться';share.onclick=()=>navigator.share({files:[out]}).catch(()=>{});dlg.insertBefore(share,link);dlg.querySelector('p').textContent+=' · На iPhone выберите «Поделиться» → «Сохранить видео».'}}
-r.start(1000);draw();play()
-}catch{stream?.getTracks().forEach(t=>t.stop());finish(true);modal('Ошибка экспорта','Не удалось запустить запись. Попробуйте обновить браузер.')}}
-}
+</script><script src='./slides.js'></script><script>
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script>
 <style>.wide,.panel:fullscreen{position:fixed;inset:0;background:#111214;display:flex;flex-direction:column;justify-content:center;z-index:5;border:0}.wide #frame,.panel:fullscreen #frame{max-width:min(100%,calc((100dvh - 85px)*var(--ratio)))!important}</style></html>
