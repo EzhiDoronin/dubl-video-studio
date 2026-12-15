@@ -1,5 +1,5 @@
-const name='ezhi-studio-4'
-const files=['./','./slides.js?v=4','./edit.js?v=4','./studio.css?v=4','./pdf.min.mjs','./pdf.worker.min.mjs']
+const name='ezhi-studio-5'
+const files=['./','./slides.js?v=5','./edit.js?v=5','./studio.css?v=5','./pdf.min.mjs','./pdf.worker.min.mjs']
 self.oninstall=e=>e.waitUntil(caches.open(name).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 self.onfetch=e=>{

@@ -27,7 +27,7 @@ button:disabled{opacity:.45;cursor:default}#record.active{background:#ff766e;col
 body.recording #modes,body.recording #slidesUI .sources,body.recording #slidesUI p{display:none}
 @media(max-width:580px){.pager{gap:6px;font-size:12px}#prev,#next{width:40px}#record{padding:0 11px}#count{min-width:44px}#slidesUI small{font-size:10px}#slidesUI .card{padding:10px 6px}}
 </style>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./studio.css?v=4"><header><nav><div class="brand"><svg viewBox="0 0 36 36"><rect x="2" y="7" width="25" height="25" rx="7" fill="#8c76da" transform="rotate(-10 15 20)"/><rect x="8" y="3" width="26" height="26" rx="7" fill="#6349e5"/><path d="M18 10L27 16L18 22Z" fill="white"/></svg>Ежи крутой</div><button class="primary" id="export"><i data-i="download"></i>Экспорт</button></nav></header>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./studio.css?v=5"><header><nav><div class="brand"><svg viewBox="0 0 36 36"><rect x="2" y="7" width="25" height="25" rx="7" fill="#8c76da" transform="rotate(-10 15 20)"/><rect x="8" y="3" width="26" height="26" rx="7" fill="#6349e5"/><path d="M18 10L27 16L18 22Z" fill="white"/></svg>Ежи крутой</div><button class="primary" id="export"><i data-i="download"></i>Экспорт</button></nav></header>
 <main><section><div class="seg" id="modes"><button id="slidesMode" class="on">Презентация</button><button id="movieMode">Два видео</button><button id="editMode">Монтаж</button></div>
 <div id="library">
 <h2>Последнее видео</h2>
@@ -209,7 +209,7 @@ if(!chunks.length)return modal('Запись не получилась','Поп�
 let out=new File(chunks,['Ежи крутой-'+Date.now()+'.'+ext],{type:'video/'+ext})
 openEditor(out)
 }
-</script><script src="./slides.js?v=4"></script><script src="./edit.js?v=4"></script><script>
+</script><script src="./slides.js?v=5"></script><script src="./edit.js?v=5"></script><script>
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script>
 <style>.wide,.panel:fullscreen{position:fixed;inset:0;background:#f5f6ff;display:flex;flex-direction:column;justify-content:center;z-index:5;border:0}.wide #frame,.panel:fullscreen #frame{max-width:min(100%,calc((100dvh - 85px)*var(--ratio)))!important}</style></html>
