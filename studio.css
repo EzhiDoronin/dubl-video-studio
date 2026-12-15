@@ -55,3 +55,32 @@ body.theatre{overflow:hidden}
 #editor .tools>*{min-width:fit-content}
 #editor #bar b{position:absolute;inset-block:-3px;border:2px solid #199e91;border-radius:6px;background:#57f5d843;pointer-events:none}
 @media(max-width:360px){.theatre .pager{gap:2px}.theatre #count{min-width:35px}.theatre #record{padding:0 6px}}
+
+#modes{grid-template-columns:1.25fr 1fr 1fr}
+#library,.editing #export,.editing aside,.editing section>:not(#modes):not(#library){display:none}
+.editing main{display:block;max-width:900px}
+.editing #library{display:block;background:white;border:1px solid #e2e3f3;border-radius:18px;padding:clamp(14px,3vw,28px)}
+#library #recent{display:flex;width:100%;padding:12px;margin:16px 0;background:#f5f4ff;text-align:left;justify-content:flex-start;gap:18px}
+#recent span{display:grid;min-width:0;gap:8px}
+#recent strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#222440}
+#thumb{position:static;opacity:1;width:35%;height:clamp(95px,17vw,164px);border-radius:10px;background:#e0dffa;object-fit:contain}
+#library #import{color:white}
+#forget{padding:10px 0}
+#editor #screenEdit{position:relative;display:grid;place-items:center;background:#f0f1fc;margin:8px 0;border-radius:12px;overflow:hidden}
+#editor #viewer{margin:0;height:min(32dvh,420px)}
+#framed{position:absolute;inset:0;height:100%;width:100%;object-fit:contain;background:#f0f1fc}
+#mask{position:absolute;overflow:hidden}
+#box{position:absolute;touch-action:none;cursor:move;border:2px solid white;box-shadow:0 0 0 1200px #1b1444a3,inset 0 0 0 1px #5a4ccf;background:linear-gradient(90deg,transparent 33%,#fff9 33.3%,transparent 33.6%,transparent 66%,#fff9 66.3%,transparent 66.6%),linear-gradient(transparent 33%,#fff9 33.3%,transparent 33.6%,transparent 66%,#fff9 66.3%,transparent 66.6%)}
+#toolset{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:4px;margin-top:6px}
+#editor #toolset button,#editor #ratios button{padding:0 4px}
+#editor button.chosen,#editor #keep:enabled,#editor #applyFrame:enabled{background:#6049dc;color:white}
+#editor #remove:enabled{background:#c53457;color:white}
+#editor #bar.red b{background:#fb6f8b;border-color:#c53457}
+#editor #download{background:#efedff;color:#503bc4}
+#editor #actions,#finishTools{margin-top:10px}
+#editor hr{margin:12px 0}
+#editor #message{min-height:2.8em}
+@media(max-width:560px){#modes button,#editor #toolset button{font-size:12px}#editor #viewer{height:25dvh}#editor #length{font-size:13px}}
+
+
+#editor #bar:not(.selected) b{display:none}

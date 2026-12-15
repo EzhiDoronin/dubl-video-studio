@@ -27,8 +27,15 @@ button:disabled{opacity:.45;cursor:default}#record.active{background:#ff766e;col
 body.recording #modes,body.recording #slidesUI .sources,body.recording #slidesUI p{display:none}
 @media(max-width:580px){.pager{gap:6px;font-size:12px}#prev,#next{width:40px}#record{padding:0 11px}#count{min-width:44px}#slidesUI small{font-size:10px}#slidesUI .card{padding:10px 6px}}
 </style>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="./studio.css?v=3"><header><nav><div class="brand"><svg viewBox="0 0 36 36"><rect x="2" y="7" width="25" height="25" rx="7" fill="#8c76da" transform="rotate(-10 15 20)"/><rect x="8" y="3" width="26" height="26" rx="7" fill="#6349e5"/><path d="M18 10L27 16L18 22Z" fill="white"/></svg>Ежи крутой</div><button class="primary" id="export"><i data-i="download"></i>Экспорт</button></nav></header>
-<main><section><div class="seg" id="modes"><button id="slidesMode" class="on">Презентация</button><button id="movieMode">Два видео</button></div><div id="library"><button id="recent" hidden>▷ Последнее видео</button><button id="import">Открыть видео для монтажа</button><input id="localVideo" type="file" accept="video/*" hidden></div><div class="panel"><div id="stage"><div id="frame"><canvas width="1280" height="720"></canvas><button id="add"><i data-i="upload"></i>Загрузить экран</button><button class="empty" id="bubble" aria-label="Добавить или переместить камеру"><i data-i="person"></i></button></div></div>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="./studio.css?v=4"><header><nav><div class="brand"><svg viewBox="0 0 36 36"><rect x="2" y="7" width="25" height="25" rx="7" fill="#8c76da" transform="rotate(-10 15 20)"/><rect x="8" y="3" width="26" height="26" rx="7" fill="#6349e5"/><path d="M18 10L27 16L18 22Z" fill="white"/></svg>Ежи крутой</div><button class="primary" id="export"><i data-i="download"></i>Экспорт</button></nav></header>
+<main><section><div class="seg" id="modes"><button id="slidesMode" class="on">Презентация</button><button id="movieMode">Два видео</button><button id="editMode">Монтаж</button></div>
+<div id="library">
+<h2>Последнее видео</h2>
+<button id="recent" hidden><video id="thumb" muted playsinline preload="metadata"></video><span><strong id="recentTitle"></strong><small id="recentInfo"></small><b>Открыть монтаж →</b></span></button>
+<p id="empty">Здесь появится последняя запись. Можно также выбрать видео из «Фото» или «Файлов».</p>
+<div class="row"><button id="import" class="primary">＋ Выбрать видео</button><button id="forget" hidden>Убрать из браузера</button></div>
+<input id="localVideo" type="file" accept="video/*" hidden><p id="storage" class="sub"></p>
+</div><div class="panel"><div id="stage"><div id="frame"><canvas width="1280" height="720"></canvas><button id="add"><i data-i="upload"></i>Загрузить экран</button><button class="empty" id="bubble" aria-label="Добавить или переместить камеру"><i data-i="person"></i></button></div></div>
 <div class="controls"><button id="play" aria-label="Воспроизведение"></button><span id="now">00:00</span><input id="seek" type="range" aria-label="Время" value="0" max="1" step=".01"><span id="end" class="sub">00:00</span><button class="icon" id="full" aria-label="На весь экран"><i data-i="full"></i></button></div></div>
 <div id="slidesUI">
 <div class="pager"><button id="expand" aria-label="Развернуть презентацию" hidden><i data-i="full"></i></button><button id="leave" aria-label="Выйти из показа">×</button><button id="native" aria-label="На весь экран"><i data-i="full"></i></button><button id="prev" aria-label="Назад">‹</button><span id="count">Нет слайдов</span><button id="next" aria-label="Вперёд">›</button><button id="quickCam" aria-label="Камера и микрофон"><i data-i="camera"></i></button><span id="clock">00:00</span><button class="primary" id="record">● Запись</button></div>
@@ -202,7 +209,7 @@ if(!chunks.length)return modal('Запись не получилась','Поп�
 let out=new File(chunks,['Ежи крутой-'+Date.now()+'.'+ext],{type:'video/'+ext})
 openEditor(out)
 }
-</script><script src="./slides.js?v=3"></script><script src="./edit.js?v=3"></script><script>
+</script><script src="./slides.js?v=4"></script><script src="./edit.js?v=4"></script><script>
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script>
 <style>.wide,.panel:fullscreen{position:fixed;inset:0;background:#f5f6ff;display:flex;flex-direction:column;justify-content:center;z-index:5;border:0}.wide #frame,.panel:fullscreen #frame{max-width:min(100%,calc((100dvh - 85px)*var(--ratio)))!important}</style></html>

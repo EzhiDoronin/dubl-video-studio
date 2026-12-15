@@ -81,7 +81,7 @@ async function turn(delta){
 }
 $('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1)
 window.addEventListener('keydown',e=>{
- if(!presenting||dlg.open||document.querySelector('#editor[open]')||e.target.tagName==='INPUT')return
+ if(document.body.classList.contains('editing')||!presenting||dlg.open||document.querySelector('#editor[open]')||e.target.tagName==='INPUT')return
  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
 })
 canvas.onpointerdown=e=>{if(presenting){swipe=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}}
