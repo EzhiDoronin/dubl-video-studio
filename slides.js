@@ -21,6 +21,10 @@ function update(){
  $('#camBtn').disabled=starting||recording
  $('#camTitle').textContent=starting?'Ожидание…':live?'Выключить':'Включить'
  $('#mic').textContent=live?'Камера и звук вкл.':'Камера и микрофон'
+ $('#expand').hidden=!slide
+ $('#quickCam').classList.toggle('ready',!!live)
+ $('#quickCam').disabled=starting
+ if(!recording)$('#clock').textContent='00:00'
  record.textContent=recording?'■ Стоп':'● Запись'
  record.classList.toggle('active',recording)
  record.disabled=!recording&&(loading||starting||!!film)
@@ -31,7 +35,7 @@ $('#deckBtn').onclick=chooseDeck
 async function renderSlide(source,n){
  const out=document.createElement('canvas');out.width=1280;out.height=720
  const g=out.getContext('2d')
- g.fillStyle='#121214';g.fillRect(0,0,1280,720)
+ g.fillStyle='#f5f6ff';g.fillRect(0,0,1280,720)
  if(source.pdf){
   const p=await source.pdf.getPage(n),box=p.getViewport({scale:1})
   const viewport=p.getViewport({scale:Math.min(1280/box.width,720/box.height)})
@@ -63,7 +67,7 @@ picker.onchange=async()=>{
   const first=await renderSlide(source,1)
   deck?.pdf?.destroy();deck=source;slide=first;page=1
   $('#deckname').textContent=files.length===1?files[0].name:'Изображений: '+files.length
-  refresh()
+  refresh();theatre(true)
  }catch(e){console.error(e);source.pdf?.destroy();modal('Не удалось открыть слайды','Выберите один PDF без пароля или несколько изображений. Скачайте файлы из iCloud заранее.')}
  finally{loading=false;update()}
 }
@@ -77,12 +81,13 @@ async function turn(delta){
 }
 $('#prev').onclick=()=>turn(-1);$('#next').onclick=()=>turn(1)
 window.addEventListener('keydown',e=>{
- if(!presenting||dlg.open||e.target.tagName==='INPUT')return
+ if(!presenting||dlg.open||document.querySelector('#editor[open]')||e.target.tagName==='INPUT')return
  if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
 })
 canvas.onpointerdown=e=>{if(presenting){swipe=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}}
 canvas.onpointerup=e=>{if(!swipe)return
  const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null
+ if(Math.abs(dx)<8&&Math.abs(dy)<8&&document.body.classList.contains('theatre'))document.body.classList.toggle('clear')
  if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))turn(dx<0?1:-1)}
 canvas.onpointercancel=()=>swipe=null
 function closeCamera(){
@@ -119,19 +124,19 @@ async function toggleCamera(){
 $('#camBtn').onclick=toggleCamera
 function endFilm(){
  if(!recording)return
- recording=false;lock?.release();lock=null
+ theatre(false);recording=false;lock?.release();lock=null
  if(film.state!=='inactive')film.stop()
  closeCamera()
 }
 record.onclick=async()=>{
  if(recording)return endFilm()
  if(!slide)return chooseDeck()
- if(!live){await toggleCamera();return}
+ if(!live){await toggleCamera();if(!live||starting||!presenting)return}
  const type=recordType()
  if(!type)return modal('Запись недоступна','Откройте сайт в обновлённом Safari.')
  let stream
  try{
-  edit=false;refresh()
+  edit=false;refresh();theatre(true)
   stream=canvas.captureStream(25)
   stream.addTrack(live.srcObject.getAudioTracks()[0].clone())
   const r=film=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:3500000}),chunks=[]
